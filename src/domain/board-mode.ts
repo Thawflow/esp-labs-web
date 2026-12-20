@@ -31,7 +31,7 @@ export const C3_HEADER = {
 } as const;
 
 /** What can actually run on a C3 SuperMini (4 MB flash, no PSRAM, no USB OTG, 13 GPIO). */
-export const C3_LESSONS = ["00", "01", "02", "M1"] as const;
+export const C3_LESSONS = ["00", "02", "M1"] as const;
 
 export const BOARDS: Readonly<Record<BoardId, BoardSpec>> = {
   s3: {
@@ -42,7 +42,7 @@ export const BOARDS: Readonly<Record<BoardId, BoardSpec>> = {
   c3: {
     id: "c3",
     name: "ESP32-C3",
-    blurb: "SuperMini · 4MB / 无 PSRAM · 4 课",
+    blurb: "SuperMini · 4MB / 无 PSRAM · 3 课",
     header: C3_HEADER,
     avoid: ["2", "8", "9", "TX", "RX"],
     lessonIds: C3_LESSONS,
