@@ -33,6 +33,9 @@ function BoardExplorerInner({ lessons }: { lessons: readonly LessonEntry[] }) {
   const { t } = useTranslation("home");
   const board = useBoardId();
   const c3 = board === "c3";
+  // Fork: the C3 cards use their own copy (GPIO 8 LED, one USB-C port, no PSRAM).
+  const key = (part: PartId, field: "title" | "text") =>
+    c3 ? `boardC3.parts.${part}.${field}` : `board.parts.${part}.${field}`;
   // Remount the stage when the board changes: the two boards are different models with
   // different anchors (the stage builds its scene once).
   const { boxRef, canvasRef, labelsRef, stageRef, status } = useStage3d(
@@ -114,10 +117,10 @@ function BoardExplorerInner({ lessons }: { lessons: readonly LessonEntry[] }) {
                   <span className={styles.num} aria-hidden="true">
                     {i + 1}
                   </span>
-                  {t(`board.parts.${part.id}.title`)}
+                  {t(key(part.id, "title"))}
                 </span>
               </button>
-              <p className={styles.text}>{t(`board.parts.${part.id}.text`)}</p>
+              <p className={styles.text}>{t(key(part.id, "text"))}</p>
               {uses.length ? (
                 <p className={styles.uses}>
                   <span className="visually-hidden">{t("board.usedIn")}</span>

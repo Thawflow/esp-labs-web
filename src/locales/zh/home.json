@@ -100,5 +100,40 @@
     "working": "<b>{{working}}</b>/{{total}}<span> 可用</span>",
     "state": "，{{state}}",
     "loading": "加载中…"
+  },
+  "boardC3": {
+    "title": "认识开发板",
+    "intro": "六个你会在一个又一个实验里用到的部件。拖动开发板可以旋转；选一个部件，它会亮起来，并显示哪些实验用到它。",
+    "model": "ESP32-C3 SuperMini 的 3D 模型：一个 USB-C 口、BOOT 和 RST 按键、板载 LED、板载天线和两排 8 针排针。拖动可旋转。",
+    "fallback": "每个部件都在卡片里有说明。",
+    "usedIn": "用于 ",
+    "more_other": "+{{count}} 个实验",
+    "parts": {
+      "usb": {
+        "title": "USB-C 口",
+        "text": "SuperMini 只有一个 USB-C 口：它既供电，也通过 USB-Serial-JTAG 烧录和看串口输出。没有第二个 COM 口。"
+      },
+      "buttons": {
+        "title": "BOOT 和 RST",
+        "text": "RST 重启你的程序。BOOT 接 GPIO 9：按住它上电就进入下载模式；板子运行后它就是个普通按键（也是 SCL 那一脚）。"
+      },
+      "rgb": {
+        "title": "板载 LED",
+        "text": "一颗普通蓝色 LED 接在 GPIO 8（和 I²C 的 SDA 同一脚）：低电平点亮。没有 WS2812，所以没有 RGB 彩虹灯。"
+      },
+      "module": {
+        "title": "ESP32-C3 模组",
+        "text": "单核 RISC-V @160 MHz，4 MB Flash，400 KB SRAM，没有 PSRAM。Wi-Fi 4 + 蓝牙 5。"
+      },
+      "antenna": {
+        "title": "PCB 天线",
+        "text": "Wi-Fi 和蓝牙都从这道铜走线发出：别让金属靠近它。"
+      },
+      "headers": {
+        "title": "排针",
+        "text": "两排共 16 针：5V、3V3、GND、GPIO 0–10、20、21（TX/RX）。I²C 固定 SDA=GPIO8、SCL=GPIO9。"
+      }
+    },
+    "goInside": "走进芯片内部"
   }
 }

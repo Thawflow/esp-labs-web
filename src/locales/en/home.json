@@ -105,5 +105,41 @@
     "working": "<b>{{working}}</b>/{{total}}<span> working</span>",
     "state": ", {{state}}",
     "loading": "Loading…"
+  },
+  "boardC3": {
+    "title": "Meet the board",
+    "intro": "Six parts you will use lab after lab. Drag the board to turn it; pick a part to light it up and see which labs use it.",
+    "model": "3D model of the ESP32-C3 SuperMini: one USB-C port, BOOT and RST buttons, the on-board LED, the PCB antenna and two rows of 8 header pins. Drag to turn it.",
+    "fallback": "Every part is described in the cards.",
+    "usedIn": "Used in ",
+    "more_one": "+{{count}} lab",
+    "more_other": "+{{count}} labs",
+    "parts": {
+      "usb": {
+        "title": "USB-C port",
+        "text": "The SuperMini has one USB-C port: it powers the board and flashes it over USB-Serial-JTAG. There is no second COM port."
+      },
+      "buttons": {
+        "title": "BOOT and RST",
+        "text": "RST restarts your program. BOOT is GPIO 9: hold it while powering on to enter download mode; once running it is just a button (and the SCL pin)."
+      },
+      "rgb": {
+        "title": "On-board LED",
+        "text": "A plain blue LED on GPIO 8 (the same pin as I²C SDA): lit when low. There is no WS2812, so no RGB rainbow."
+      },
+      "module": {
+        "title": "ESP32-C3 module",
+        "text": "Single RISC-V core @160 MHz, 4 MB flash, 400 KB SRAM, no PSRAM. Wi-Fi 4 + Bluetooth 5."
+      },
+      "antenna": {
+        "title": "PCB antenna",
+        "text": "Wi-Fi and Bluetooth leave from this copper trace: keep it clear of metal."
+      },
+      "headers": {
+        "title": "Pin headers",
+        "text": "Two rows, 16 pins: 5V, 3V3, GND, GPIO 0–10, 20, 21 (TX/RX). I²C is fixed at SDA=GPIO8, SCL=GPIO9."
+      }
+    },
+    "goInside": "Go inside the chip"
   }
 }
