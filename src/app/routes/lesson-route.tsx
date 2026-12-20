@@ -9,6 +9,8 @@ import {
 } from "react-router";
 import { trackLessonsQuery } from "@/content/queries";
 import { DEFAULT_LESSON_ID, findTrack, trackOfLesson } from "@/content/tracks";
+import { BOARDS, lessonOnBoard } from "@/domain/board-mode";
+import { boardStore } from "@/features/board/board-store";
 import { isActive, resolveLesson } from "@/domain/lesson";
 import { lessonSections } from "@/domain/lesson-sections";
 import { entryLesson, stepsTicked } from "@/domain/progress";
@@ -20,7 +22,7 @@ import { LessonStepper } from "@/features/navigation/LessonStepper";
 import { TrackNav } from "@/features/navigation/TrackNav";
 import { currentLocale } from "@/i18n/i18n";
 import { useLocale } from "@/i18n/use-locale";
-import { useTranslation } from "react-i18next";
+import { usePageTitle } from "@/features/board/use-page-title";
 import { progress, useTicks, useVariants } from "@/features/progress/progress-store";
 import { useActiveSection } from "@/lib/active-section";
 import type { RouteErrorReason } from "../route-errors";
@@ -37,7 +39,10 @@ export const trackLoader =
         status: 404,
       });
     const lessons = await queryClient.query(trackLessonsQuery(track.id, currentLocale()));
-    const entry = entryLesson(lessons, progress.ticks.get());
+    // Fork: only lessons that run on the selected board.
+    const board = BOARDS[boardStore.get()];
+    const onBoard = lessons.filter((l) => lessonOnBoard(board, l.id));
+    const entry = entryLesson(onBoard, progress.ticks.get());
     const code = new URL(request.url).searchParams.get("view") === "code";
     return redirect(`/lessons/${entry?.id ?? DEFAULT_LESSON_ID}${code ? "/code" : ""}`);
   };
@@ -51,7 +56,8 @@ export const lessonLoader =
     if (!trackId) throw data({ reason: "noLesson", id: lessonId } satisfies RouteErrorReason, { status: 404 });
     const lessons = await queryClient.query(trackLessonsQuery(trackId, currentLocale()));
     const lesson = lessons.find((l) => l.id === lessonId);
-    if (!lesson || !isActive(lesson))
+    const onThisBoard = lesson && lessonOnBoard(BOARDS[boardStore.get()], lesson.id);
+    if (!lesson || !isActive(lesson) || !onThisBoard)
       throw data({ reason: "plannedLesson", id: lessonId } satisfies RouteErrorReason, {
         status: 404,
       });
@@ -90,10 +96,9 @@ export function LessonRoute() {
   const sections = lessonSections(lesson);
   // The pinout is its own section on phones (it comes after the lesson there).
   const active = useActiveSection([...sections.map((s) => s.id), "sec-board"]);
-  const { t } = useTranslation();
   return (
     <BoardSignalsProvider>
-      <title>{t("titles.lesson", { id: lesson.id, title: lesson.title })}</title>
+      <title>{usePageTitle("titles.lesson", { id: lesson.id, title: lesson.title })}</title>
       <TrackNav activeTrack={trackId} />
       <LessonStepper lessons={lessons} currentId={lesson.id} color={track?.color ?? "--copper"} />
       <LessonTabs lesson={lesson} current="lab">

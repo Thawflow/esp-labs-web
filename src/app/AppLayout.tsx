@@ -6,6 +6,8 @@ import { LanguageMenu } from "@/features/language/LanguageMenu";
 import { BackToTop } from "@/ui/BackToTop";
 import { Icon, type IconName } from "@/ui/Icon";
 import styles from "./AppLayout.module.css";
+import { useBoard } from "@/features/board/board-store";
+import { BoardBar } from "./BoardBar";
 import { isNewUntil } from "./new-badge";
 import { prefetchChip } from "./prefetch-chip";
 
@@ -27,8 +29,10 @@ export function AppLayout() {
   const navigation = useNavigation();
   const { pathname } = useLocation();
   const { t } = useTranslation();
+  const board = useBoard();
   return (
     <div className={styles.wrap}>
+      <BoardBar />
       {/* The hash router owns location.hash, so the skip link moves focus itself. */}
       <a
         className={styles.skip}
@@ -51,11 +55,15 @@ export function AppLayout() {
           <span>
             <span className={styles.eyebrow}>esp-labs</span>
             <span className={styles.name}>
-              <Trans
-                t={t}
-                i18nKey="layout.brand"
-                components={{ part: <span className={styles.part} /> }}
-              />
+              {board.id === "c3" ? (
+                "ESP32-C3 工作台指南"
+              ) : (
+                <Trans
+                  t={t}
+                  i18nKey="layout.brand"
+                  components={{ part: <span className={styles.part} /> }}
+                />
+              )}
             </span>
           </span>
         </Link>
@@ -88,7 +96,10 @@ export function AppLayout() {
         <Outlet />
       </main>
       <p className={styles.foot}>
-        {t("layout.footnote")} <Link to="/parts">{t("layout.partsLink")}</Link>
+        {board.id === "c3"
+          ? "引脚布局遵循 ESP32-C3 SuperMini（22.5 × 18 mm）。以你开发板上印的标注为准。你的勾选只保存在这个浏览器里。"
+          : t("layout.footnote")}{" "}
+        <Link to="/parts">{t("layout.partsLink")}</Link>
       </p>
       <BackToTop />
       <ScrollRestoration />

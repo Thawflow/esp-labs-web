@@ -1,6 +1,6 @@
 import { blockCoverage, type ChipBlock, chipProgress, type Coverage } from "@/domain/chip";
 import type { LessonEntry } from "@/domain/lesson";
-import { useTracks } from "@/features/navigation/use-tracks";
+import { nonEmptyTracks, useTracks } from "@/features/navigation/use-tracks";
 import { useTicks } from "@/features/progress/progress-store";
 
 export interface ChipCoverage {
@@ -19,7 +19,7 @@ export interface ChipCoverage {
  */
 export function useChipCoverage(blocks: readonly ChipBlock[]): ChipCoverage {
   const ticks = useTicks();
-  const lessons = useTracks().flatMap((t) => t.lessons ?? []);
+  const lessons = nonEmptyTracks(useTracks()).flatMap((t) => t.lessons ?? []);
   const coverage = new Map(blocks.map((b) => [b.id, blockCoverage(b, lessons, ticks)] as const));
   return { lessons, coverage, tally: chipProgress(blocks, lessons, ticks), ticks };
 }

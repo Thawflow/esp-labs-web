@@ -64,6 +64,9 @@ export default defineConfig(({ mode }) => ({
           "reference/sections/*.json",
         ],
         navigateFallback: "index.html",
+        // Our own static pages live under the same scope (/labs/esp32-series/...); they must not be
+        // swallowed by the SPA shell fallback. Web apps in this list are served from the network.
+        navigateFallbackDenylist: [/\/esp32-series\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {

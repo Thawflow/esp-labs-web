@@ -8,7 +8,7 @@ import { useTicks } from "@/features/progress/progress-store";
 import { PartIcon } from "@/ui/parts/PartIcon";
 import styles from "./TrackNav.module.css";
 import { useTrackText } from "./use-track-text";
-import { useTracks } from "./use-tracks";
+import { nonEmptyTracks, useTracks } from "./use-tracks";
 
 /**
  * The themes as one slim strip of pills. Each pill's meter has one segment per lesson, filled
@@ -23,7 +23,7 @@ export function TrackNav({
   view?: "lab" | "code";
 }) {
   const ticks = useTicks();
-  const tracks = useTracks();
+  const tracks = nonEmptyTracks(useTracks());
   const { t } = useTranslation();
   const trackText = useTrackText();
 

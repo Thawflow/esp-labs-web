@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { DEFAULT_LESSON_ID } from "@/content/tracks";
 import { continueLesson, lessonState, tallyStates } from "@/domain/progress";
-import { useTracks } from "@/features/navigation/use-tracks";
+import { useBoard } from "@/features/board/board-store";
+import { nonEmptyTracks, useTracks } from "@/features/navigation/use-tracks";
 import { StateLegend } from "@/features/progress/LessonState";
 import { progress, useTicks } from "@/features/progress/progress-store";
 import { useStore } from "@/lib/storage";
@@ -23,7 +24,8 @@ export function LabsHome() {
   const ticks = useTicks();
   const { t } = useTranslation("home");
   const lastId = useStore(progress.lastLesson);
-  const tracks = useTracks();
+  const board = useBoard();
+  const tracks = nonEmptyTracks(useTracks());
   const all = tracks.flatMap((t) => t.lessons ?? []);
   const open = all.filter((l) => l.kind === "lesson");
   const tally = tallyStates(open, ticks);
@@ -36,7 +38,9 @@ export function LabsHome() {
       <TraceDecor />
       <header className={styles.top} aria-labelledby="home-title">
         <div className={styles.brand}>
-          <p className={styles.kicker}>{t("hero.kicker")}</p>
+          <p className={styles.kicker}>
+            {board.id === "s3" ? t("hero.kicker") : `ESP32-C3 · ${board.blurb}`}
+          </p>
           <h2 id="home-title" className={styles.title}>
             <Trans t={t} i18nKey="hero.title" components={{ part: <span /> }} />
           </h2>
@@ -102,13 +106,15 @@ export function LabsHome() {
 
       <KitFinder tracks={tracks} />
 
-      <section className={styles.board} aria-labelledby="board-title">
-        <div className={styles.sectionHead}>
-          <h2 id="board-title">{t("board.title")}</h2>
-          <p>{t("board.intro")}</p>
-        </div>
-        <BoardExplorer lessons={all} />
-      </section>
+      {board.id === "s3" ? (
+        <section className={styles.board} aria-labelledby="board-title">
+          <div className={styles.sectionHead}>
+            <h2 id="board-title">{t("board.title")}</h2>
+            <p>{t("board.intro")}</p>
+          </div>
+          <BoardExplorer lessons={all} />
+        </section>
+      ) : null}
 
       <section className={styles.map} aria-labelledby="map-title">
         <div className={styles.sectionHead}>

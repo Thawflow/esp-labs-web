@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { usePageTitle } from "@/features/board/use-page-title";
 import { trackLessonsQuery } from "@/content/queries";
 import { TRACKS } from "@/content/tracks";
 import { LabsHome } from "@/features/home/LabsHome";
@@ -15,11 +15,10 @@ export const homeLoader = (queryClient: QueryClient) => async () => {
 };
 
 export function HomeRoute() {
-  const { t } = useTranslation();
   return (
     <>
       {/* The guide's front page: the title search results and shared links show. */}
-      <title>{t("titles.home")}</title>
+      <title>{usePageTitle("titles.home")}</title>
       <LabsHome />
     </>
   );
