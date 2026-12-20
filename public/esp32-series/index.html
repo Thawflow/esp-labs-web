@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 系列芯片 · 选型与上手</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--card2:#1e2740;--border:#2a3550;--text:#e8ecf4;--text2:#8b96ad;
+  --accent:#5b9dff;--ok:#3ecf8e;--warn:#ffb454;--bad:#ff6b6b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:26px 20px 70px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h1{font-size:1.5rem}
+.sub{color:var(--text2);font-size:.88rem;margin-bottom:18px}
+.lang-btn{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;
+  padding:6px 14px;font-size:.82rem;cursor:pointer;font-family:inherit}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+.back{color:#9fd6ff;text-decoration:none;font-size:.85rem;border:1px solid rgba(159,214,255,.35);
+  padding:2px 10px;border-radius:12px;white-space:nowrap}
+.back:hover{background:rgba(159,214,255,.12)}
+
+/* --- chip cards --- */
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 16px}
+.chip h2{font-size:1.1rem;display:flex;align-items:baseline;gap:8px}
+.chip h2 .tag{font-size:.68rem;font-weight:500;padding:1px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text2)}
+.chip.s3{border-color:rgba(91,157,255,.55)}
+.chip .one{color:var(--text2);font-size:.86rem;margin:6px 0 10px}
+.chip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.82rem}
+.chip dt{color:var(--text2)}
+.chip dd{font-family:ui-monospace,Menlo,monospace}
+.badge-ok{color:var(--ok)}
+.badge-no{color:var(--text2)}
+
+/* --- tables --- */
+h2.sec{font-size:1.05rem;margin:22px 0 8px}
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem;margin-bottom:8px}
+.tbl th,.tbl td{border:1px solid var(--border);padding:7px 9px;text-align:left}
+.tbl th{background:var(--card2);color:var(--text2);font-weight:600;font-size:.8rem}
+.tbl td{vertical-align:top}
+.tbl code{font-family:ui-monospace,Menlo,monospace;background:rgba(91,157,255,.12);padding:1px 5px;border-radius:4px;font-size:.9em}
+.hl{color:var(--accent);font-weight:600}
+
+/* --- decision tree --- */
+.tree{background:#0b0f18;border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+  font-family:ui-monospace,Menlo,monospace;font-size:.84rem;white-space:pre-wrap;line-height:1.8;overflow-x:auto}
+
+.note{background:var(--card);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;
+  font-size:.85rem;color:var(--text2);margin:12px 0}
+.note b{color:var(--text)}
+footer{margin-top:26px;color:var(--text2);font-size:.78rem;border-top:1px solid var(--border);padding-top:14px}
+footer a{color:#9fd6ff}
+</style>
+<style>
+  #pk-labs-nav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    padding:7px 14px;background:#14201c;color:#e9efe9;font:13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    border-bottom:1px solid #2a3a34}
+  #pk-labs-nav .pk-brand{font-weight:700;margin-right:8px}
+  #pk-labs-nav a{color:#cfe3d8;text-decoration:none;padding:4px 12px;border-radius:999px;border:1px solid #2f423a;white-space:nowrap}
+  #pk-labs-nav a:hover{background:rgba(255,255,255,.08)}
+  #pk-labs-nav a.pk-on{background:#4fd18b;color:#0b1a12;border-color:#4fd18b;font-weight:700}
+</style>
+</head>
+<body>
+<nav id="pk-labs-nav" aria-label="ESP32 芯片切换">
+  <span class="pk-brand">PeekChip 实验站</span>
+  <a href="../">ESP32-S3</a>
+  <a href="c3-supermini.html">ESP32-C3</a>
+  <a class="pk-on" href="./" aria-current="page">芯片对比 S3·C3·C6</a>
+</nav>
+
+<div class="wrap">
+  <header>
+    <h1>ESP32 系列芯片</h1>
+    <a class="back" href="../">← 返回 ESP32-S3 工作台指南</a>
+  </header>
+  <div class="sub">S3 · C3 · C6 怎么选？一张表 + 一棵决策树。数据源：乐鑫 datasheet / ESP-IDF soc_caps.h。</div>
+
+  <section class="chips">
+    <div class="chip s3">
+      <h2>ESP32-S3 <span class="tag">性能怪兽</span></h2>
+      <div class="one">双核 240MHz · USB OTG（可伪装键鼠/U盘）· AI 向量指令</div>
+      <dl>
+        <dt>CPU</dt><dd>Xtensa LX7 <b>双核</b> @240MHz</dd>
+        <dt>SRAM</dt><dd>512 KB（+PSRAM 可外挂）</dd>
+        <dt>USB</dt><dd class="badge-ok">OTG ✔（HID 键盘/鼠标）</dd>
+        <dt>蓝牙</dt><dd>BLE 5</dd>
+        <dt>GPIO</dt><dd>45（可用约 36+）</dd>
+        <dt>封装</dt><dd>QFN56 7×7mm</dd>
+      </dl>
+    </div>
+    <div class="chip">
+      <h2>ESP32-C3 <span class="tag">便宜省电小钢炮</span></h2>
+      <div class="one">单核 160MHz · 5×5mm 最小封装 · 传感器节点群众基础</div>
+      <dl>
+        <dt>CPU</dt><dd>RISC-V <b>单核</b> @160MHz</dd>
+        <dt>SRAM</dt><dd>400 KB（无 PSRAM）</dd>
+        <dt>USB</dt><dd class="badge-no">✖ 只有 USB-Serial-JTAG</dd>
+        <dt>蓝牙</dt><dd>BLE 5</dd>
+        <dt>GPIO</dt><dd>22（可用约 15）</dd>
+        <dt>封装</dt><dd>QFN32 5×5mm</dd>
+      </dl>
+    </div>
+    <div class="chip">
+      <h2>ESP32-C6 <span class="tag">未来生态派</span></h2>
+      <div class="one">WiFi 6 + Zigbee/Thread（802.15.4）· Matter 时代门票</div>
+      <dl>
+        <dt>CPU</dt><dd>RISC-V <b>单核</b> @160MHz</dd>
+        <dt>SRAM</dt><dd>512 KB HP + LP</dd>
+        <dt>USB</dt><dd class="badge-no">✖ USB-Serial-JTAG</dd>
+        <dt>蓝牙</dt><dd>BLE 5</dd>
+        <dt>WiFi</dt><dd class="badge-ok">6 (802.11ax) ✔</dd>
+        <dt>GPIO</dt><dd>30（可用约 22）</dd>
+      </dl>
+    </div>
+  </section>
+
+  <h2 class="sec">核心参数对比</h2>
+  <table class="tbl">
+    <thead><tr><th></th><th>ESP32-S3</th><th>ESP32-C6</th><th>ESP32-C3</th></tr></thead>
+    <tbody>
+      <tr><td>CPU</td><td>Xtensa LX7 双核 @240MHz</td><td>RISC-V 单核 @160MHz</td><td>RISC-V 单核 @160MHz</td></tr>
+      <tr><td>SRAM</td><td>512 KB</td><td>512 KB HP + LP</td><td>400 KB</td></tr>
+      <tr><td>ROM</td><td>384 KB</td><td>320 KB</td><td>384 KB</td></tr>
+      <tr><td>WiFi</td><td>4 (802.11b/g/n)</td><td class="hl">6 (802.11ax)</td><td>4</td></tr>
+      <tr><td>蓝牙</td><td>BLE 5</td><td>BLE 5</td><td>BLE 5</td></tr>
+      <tr><td>802.15.4 (Zigbee/Thread)</td><td>✖</td><td class="hl">✔ 独有</td><td>✖</td></tr>
+      <tr><td>USB OTG（伪装键鼠/U盘）</td><td class="hl">✔ 独有</td><td>✖（仅 USB-Serial-JTAG）</td><td>✖（同左）</td></tr>
+      <tr><td>AI 向量指令</td><td class="hl">✔ 独有</td><td>✖</td><td>✖</td></tr>
+      <tr><td>芯片封装</td><td>QFN56 7×7 mm</td><td>QFN40 5×5 mm</td><td>QFN32 5×5 mm</td></tr>
+      <tr><td>GPIO（封装内）</td><td>45（可用约 36+）</td><td>30（约 22 可用）</td><td>22（约 15 可用）</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">使用场景决策树</h2>
+  <div class="tree">需要 USB 键盘/鼠标/U盘伪装（HID）？    → <span style="color:#5b9dff">S3</span>（唯一选择）
+需要 Zigbee/Thread（智能家居 Mesh）？ → <span style="color:#5b9dff">C6</span>（唯一选择）
+需要大屏幕/LVGL 界面/摄像头/AI？      → <span style="color:#5b9dff">S3</span>
+要做 WiFi 6 或 Matter 生态？          → <span style="color:#5b9dff">C6</span>
+只是传感器节点/简单控制/电池小设备？   → <span style="color:#5b9dff">C3</span>（最便宜最省电）</div>
+
+  <h2 class="sec">对我们项目的映射</h2>
+  <table class="tbl">
+    <thead><tr><th>项目</th><th>该用谁</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr><td>动感手柄 / 体感手柄</td><td class="hl">S3</td><td>USB OTG 伪装手柄是核心功能；双核跑 IMU 解算 + WiFi 不卡</td></tr>
+      <tr><td>PeekChip 调试面板</td><td>S3 或 C3</td><td>只需 USB-Serial + IMU；S3 的 OTG 让一块板双身份</td></tr>
+      <tr><td>智能家居传感器</td><td class="hl">C3 / C6</td><td>电池供电成本低；要 Matter/Zigbee 选 C6</td></tr>
+      <tr><td>教育课（沙坑）</td><td>S3 教一遍，C3 学生板</td><td>S3 功能全；C3 便宜，学生人手一块不心疼</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>三条一句话记：</b>
+    S3 = 性能怪兽 + USB 万花筒（双核 240MHz、能伪装 HID、能跑 AI）·
+    C6 = 未来生态派（WiFi 6 + Zigbee/Thread）·
+    C3 = 便宜省电小钢炮（单核 160MHz、5×5mm、传感器网络的群众基础）
+  </div>
+
+  <h2 class="sec">尺寸（买板时看）</h2>
+  <table class="tbl">
+    <thead><tr><th></th><th>S3</th><th>C6</th><th>C3</th></tr></thead>
+    <tbody>
+      <tr><td>芯片</td><td>7×7 mm</td><td>5×5 mm</td><td>5×5 mm</td></tr>
+      <tr><td>模组</td><td>WROOM-1 18×25.5mm</td><td>WROOM-1 18×25.5mm</td><td>WROOM-02 13.2×16.5mm</td></tr>
+      <tr><td>开发板</td><td>DevKitC 约 25.4×53.5mm</td><td>DevKitC 约 25.4×53.5mm</td><td>约 22.8×53.5mm（板长接近）</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">怎么上手</h2>
+  <div class="chips">
+    <a class="chip" href="c3-supermini.html" style="text-decoration:none;color:inherit">
+      <h2>ESP32-C3 SuperMini 上手页 →</h2>
+      <div class="one">引脚表 · 用 C3 的 7 个坑 · C3 能跑什么（对比 S3）</div>
+    </a>
+    <a class="chip" href="../" style="text-decoration:none;color:inherit">
+      <h2>ESP32-S3 工作台指南 →</h2>
+      <div class="one">32 个实验 · 引脚图 · 3D 开发板 · 读代码 · 官方手册</div>
+    </a>
+  </div>
+
+  <footer>
+    PeekChip · 火箭俱乐部 · ESP32 系列选型速查 —— 完整 32 课在工作台指南（<a href="../">← 返回</a>）· 全部本地托管，无需联网
+  </footer>
+</div>
+</body>
+</html>

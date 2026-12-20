@@ -1,0 +1,25 @@
+/* PeekChip fork: board switcher bar (not in upstream). */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px 14px;
+  margin: -8px -8px 10px;
+  background: #14201c;
+  color: #e9efe9;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.brand { font-weight: 700; margin-right: 8px; }
+.bar a {
+  color: #cfe3d8;
+  text-decoration: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #2f423a;
+  white-space: nowrap;
+}
+.bar a:hover { background: rgba(255, 255, 255, 0.08); }
+.bar a.on { background: #4fd18b; color: #0b1a12; border-color: #4fd18b; font-weight: 700; }
+.note { color: #8fa39a; font-size: 12px; margin-left: auto; }

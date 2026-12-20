@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-C3 SuperMini · 上手页</title>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--card2:#1e2740;--border:#2a3550;--text:#e8ecf4;--text2:#8b96ad;
+  --accent:#5b9dff;--ok:#3ecf8e;--warn:#ffb454;--bad:#ff6b6b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7}
+.wrap{max-width:960px;margin:0 auto;padding:26px 20px 70px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:4px}
+h1{font-size:1.45rem}
+.sub{color:var(--text2);font-size:.88rem;margin-bottom:16px}
+.back{color:#9fd6ff;text-decoration:none;font-size:.85rem;border:1px solid rgba(159,214,255,.35);
+  padding:2px 10px;border-radius:12px;white-space:nowrap}
+.back:hover{background:rgba(159,214,255,.12)}
+h2{font-size:1.03rem;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin-bottom:8px}
+th,td{border:1px solid var(--border);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--card2);color:var(--text2);font-weight:600;font-size:.8rem}
+code{font-family:ui-monospace,Menlo,monospace;background:rgba(91,157,255,.12);padding:1px 5px;border-radius:4px;font-size:.9em}
+.ok{color:var(--ok)} .no{color:var(--text2)} .warn{color:var(--warn)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:10px 0}
+.card b{color:var(--text)}
+ul{margin:6px 0 6px 22px} li{margin:3px 0;font-size:.9rem}
+.pinmap{background:#0b0f18;border:1px solid var(--border);border-radius:12px;padding:14px 18px;
+  font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre;overflow-x:auto;line-height:1.65}
+footer{margin-top:26px;color:var(--text2);font-size:.78rem;border-top:1px solid var(--border);padding-top:14px}
+</style>
+<style>
+  #pk-labs-nav{position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    padding:7px 14px;background:#14201c;color:#e9efe9;font:13px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    border-bottom:1px solid #2a3a34}
+  #pk-labs-nav .pk-brand{font-weight:700;margin-right:8px}
+  #pk-labs-nav a{color:#cfe3d8;text-decoration:none;padding:4px 12px;border-radius:999px;border:1px solid #2f423a;white-space:nowrap}
+  #pk-labs-nav a:hover{background:rgba(255,255,255,.08)}
+  #pk-labs-nav a.pk-on{background:#4fd18b;color:#0b1a12;border-color:#4fd18b;font-weight:700}
+</style>
+</head>
+<body>
+<nav id="pk-labs-nav" aria-label="ESP32 芯片切换">
+  <span class="pk-brand">PeekChip 实验站</span>
+  <a href="../">ESP32-S3</a>
+  <a class="pk-on" href="c3-supermini.html" aria-current="page">ESP32-C3</a>
+  <a href="./">芯片对比 S3·C3·C6</a>
+</nav>
+
+<div class="wrap">
+  <header>
+    <h1>ESP32-C3 SuperMini · 上手页</h1>
+    <a class="back" href="./">← ESP32 系列</a>
+    <a class="back" href="../">← 工作台指南</a>
+  </header>
+  <div class="sub">22.5 × 18mm 的拇指板：便宜、省电、够用。土壤是传感器节点和教学。</div>
+
+  <h2>硬参数（这是你手上这块 C3）</h2>
+  <table>
+    <tr><th style="width:26%">项</th><th>值</th></tr>
+    <tr><td>芯片</td><td>ESP32-C3FN4 · <b>RISC-V 单核 @160MHz</b>（有 FPU）</td></tr>
+    <tr><td>Flash / SRAM / ROM</td><td>4MB / 400KB / 384KB</td></tr>
+    <tr><td>无线</td><td>WiFi 802.11b/g/n + BLE 5.0</td></tr>
+    <tr><td>深睡电流</td><td>~43µA（<b>要先拆掉电源 LED</b> 才准）</td></tr>
+    <tr><td>I²C</td><td>SDA=<code>GPIO8</code> · SCL=<code>GPIO9</code>（<span class="ok">与 S3 同脚，代码可复用</span>）</td></tr>
+    <tr><td>SPI</td><td>MOSI=6 · MISO=5 · SCK=4 · SS=7</td></tr>
+    <tr><td>ADC</td><td>6 路（12-bit，建议 GPIO0–4）</td></tr>
+    <tr><td>UART</td><td>2 组（UART0 = GPIO20/21）</td></tr>
+    <tr><td>GPIO</td><td>13 个（0–10, 20, 21）</td></tr>
+    <tr><td>板载</td><td>蓝色 LED = <code>GPIO8</code>（低电平亮）· BOOT 按钮 = <code>GPIO9</code> · RESET 按钮</td></tr>
+    <tr><td>逻辑电平</td><td>3.3V（<b>不可输入 5V 信号</b>）</td></tr>
+    <tr><td>外部供电</td><td>5V 脚接 3.3–6V，<b>与 USB 只能二选一</b></td></tr>
+  </table>
+
+  <h2>引脚表（16 脚 · 按板子丝印编号）</h2>
+  <table>
+    <tr><th>#</th><th>脚名</th><th>板载标注</th><th>状态</th><th>能干什么</th></tr>
+    <tr><td>1</td><td>5V</td><td>—</td><td>电源</td><td>5V 输入（与 USB 二选一）</td></tr>
+    <tr><td>2</td><td>GND</td><td>—</td><td>地</td><td>地</td></tr>
+    <tr><td>3</td><td>3V3</td><td>—</td><td>电源</td><td>3.3V 输出</td></tr>
+    <tr><td>4</td><td>GPIO0</td><td>IO0 / A0</td><td class="ok">safe</td><td>ADC · PWM</td></tr>
+    <tr><td>5</td><td>GPIO1</td><td>IO1 / A1</td><td class="ok">safe</td><td>ADC · PWM</td></tr>
+    <tr><td>6</td><td>GPIO2</td><td>IO2 / A2</td><td class="warn">strapping</td><td>ADC · PWM（拉高/低要小心）</td></tr>
+    <tr><td>7</td><td>GPIO3</td><td>IO3 / A3</td><td class="ok">safe</td><td>ADC · PWM</td></tr>
+    <tr><td>8</td><td>GPIO4</td><td>IO4 / A4 / SCK</td><td class="ok">safe</td><td>ADC · SPI(SCK) · PWM</td></tr>
+    <tr><td>9</td><td>GPIO5</td><td>IO5 / A5 / MISO</td><td class="warn">strapping</td><td>ADC · SPI(MISO) · PWM</td></tr>
+    <tr><td>10</td><td>GPIO6</td><td>IO6 / MOSI</td><td class="warn">strapping</td><td>SPI(MOSI) · PWM</td></tr>
+    <tr><td>11</td><td>GPIO7</td><td>IO7 / SS</td><td class="warn">strapping</td><td>SPI(SS) · PWM</td></tr>
+    <tr><td>12</td><td><b>GPIO8</b></td><td>SDA</td><td class="warn">strapping</td><td><b>I²C SDA</b> · PWM（也是板载蓝灯）</td></tr>
+    <tr><td>13</td><td><b>GPIO9</b></td><td>SCL</td><td class="warn">strapping</td><td><b>I²C SCL</b> · PWM（也是 BOOT 键）</td></tr>
+    <tr><td>14</td><td>GPIO10</td><td>IO10</td><td class="ok">safe</td><td>PWM</td></tr>
+    <tr><td>15</td><td>GPIO21</td><td>TX</td><td>串口</td><td>UART TX</td></tr>
+    <tr><td>16</td><td>GPIO20</td><td>RX</td><td>串口</td><td>UART RX</td></tr>
+  </table>
+  <div class="card" style="background:var(--card2);border-color:var(--border);font-size:.86rem;color:var(--text2)">
+    <b>本课常用：</b> <code>SDA = GPIO8</code>、<code>SCL = GPIO9</code>（与 S3 同脚，MPU6050 代码直接复用）。
+    <b>安全首选脚</b>（无 strapping）：GPIO0 / GPIO1 / GPIO3 / GPIO10。
+  </div>
+
+  <h2>用 C3 时要注意的坑</h2>
+  <table>
+    <tr><th>坑</th><th>说明</th></tr>
+    <tr><td><b>没有 USB OTG</b></td><td>只有 USB-Serial-JTAG → <b>不能伪装键盘/鼠标</b>。要做手柄还是用 S3。</td></tr>
+    <tr><td><b>单核 160MHz</b></td><td>比 S3 弱，别指望跑重活。</td></tr>
+    <tr><td><b>4MB Flash 小</b></td><td>大工程会紧张；PeekChip 的 SelfCheck 小固件没问题。</td></tr>
+    <tr><td><b>GPIO8 = 板载 LED，又是 SDA</b></td><td>I²C 通信时 LED 跟着闪，是正常的。</td></tr>
+    <tr><td><b>GPIO9 = BOOT 按钮，又是 SCL</b></td><td>按住 BOOT 会进下载模式（复位）——SCL 上别挂会拉低的器件。</td></tr>
+    <tr><td><b>GPIO2/8/9 是 strapping 脚</b></td><td>上电瞬间的电平决定启动模式，不要硬拉。</td></tr>
+    <tr><td><b>深睡要拆 LED</b></td><td>不拆的话电流降不下来（43µA 是理论值）。</td></tr>
+  </table>
+
+  <h2>C3 能跑什么（相对 S3）</h2>
+  <table>
+    <tr><th>能力</th><th>C3</th><th>说明</th></tr>
+    <tr><td>WiFi + BLE</td><td class="ok">✔</td><td>和 S3 一样</td></tr>
+    <tr><td>I²C / SPI / UART / ADC / PWM</td><td class="ok">✔</td><td>引脚不同但可用</td></tr>
+    <tr><td>MPU6050 姿态（M1 课）</td><td class="ok">✔</td><td>SDA=8 / SCL=9 同脚，代码直接复用到 C3</td></tr>
+    <tr><td>USB 键盘/鼠标伪装（HID）</td><td class="no">✖</td><td>无 USB OTG</td></tr>
+    <tr><td>大屏 / LVGL</td><td class="warn">△</td><td>可以但吃紧（4MB Flash + 单核）</td></tr>
+    <tr><td>摄像头 / AI</td><td class="no">✖</td><td>无</td></tr>
+  </table>
+
+  <div class="card">
+    <b>一句话：</b> C3 是「传感器节点 + 教学板」。腾出 22×18mm 的体积和 ¥6 的价格，
+    换掉 USB OTG 和双核。我们的 C3 手柄会用 <code>#ifdef SOC_USB_OTG_SUPPORTED</code> 把 HID 部分编掉，串口协议照常 → <b>C3 也能玩两个游戏</b>。
+  </div>
+
+  <footer>
+    PeekChip · 火箭俱乐部 · ESP32 系列 · 全部本地托管，无需联网 · 数据源：乐鑫 datasheet / 实测
+  </footer>
+</div>
+</body>
+</html>
