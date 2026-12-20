@@ -13,6 +13,9 @@ export function BoardBar() {
   const current = useBoardId();
   return (
     <nav className={styles.bar} aria-label="ESP32 芯片切换">
+      <a className={styles.home} href="../">
+        ← PeekChip 首页
+      </a>
       <span className={styles.brand}>PeekChip 实验站</span>
       {ORDER.map((id) => {
         const b = BOARDS[id];
@@ -30,6 +33,9 @@ export function BoardBar() {
       })}
       <a className={styles.cmp} href="./esp32-series/">
         芯片对比
+      </a>
+      <a className={styles.cmp} href="https://wokwi.com/esp32" target="_blank" rel="noopener noreferrer">
+        Wokwi
       </a>
       <span className={styles.note}>{BOARDS[current].blurb}</span>
     </nav>

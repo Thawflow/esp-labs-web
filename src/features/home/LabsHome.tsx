@@ -106,15 +106,13 @@ export function LabsHome() {
 
       <KitFinder tracks={tracks} />
 
-      {board.id === "s3" ? (
-        <section className={styles.board} aria-labelledby="board-title">
-          <div className={styles.sectionHead}>
-            <h2 id="board-title">{t("board.title")}</h2>
-            <p>{t("board.intro")}</p>
-          </div>
-          <BoardExplorer lessons={all} />
-        </section>
-      ) : null}
+      <section className={styles.board} aria-labelledby="board-title">
+        <div className={styles.sectionHead}>
+          <h2 id="board-title">{t("board.title")}</h2>
+          <p>{board.id === "c3" ? "这块 ESP32-C3 SuperMini 的 3D 模型：USB-C、BOOT/RST 按键、板载 LED、板载天线和两排 8 针排针。拖动可旋转，选一个部件看哪些实验用到它。" : t("board.intro")}</p>
+        </div>
+        <BoardExplorer lessons={all} />
+      </section>
 
       <section className={styles.map} aria-labelledby="map-title">
         <div className={styles.sectionHead}>

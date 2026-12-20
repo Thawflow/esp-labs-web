@@ -7,7 +7,9 @@ import { PartIcon } from "@/ui/parts/PartIcon";
 import { StageBox } from "@/ui/stage3d/StageBox";
 import { useStage3d } from "@/ui/stage3d/use-stage";
 import styles from "./BoardExplorer.module.css";
+import { useBoardId } from "@/features/board/board-store";
 import { type BoardScene, buildBoardScene, PART_ANCHORS } from "./esp32-scene";
+import { buildC3Scene, C3_ANCHORS } from "./c3-scene";
 import { BOARD_PARTS, type PartId, partLessons } from "./parts";
 
 const SHOWN = 4;
@@ -16,12 +18,23 @@ const SHOWN = 4;
  * Meet the board: the DevKitC in 3D with a callout per part, each tied to the model by a leader
  * line and listing the labs that use that part. Hover or pick a callout to light its part.
  */
+/** Rebuilds the stage when the board changes: S3 and C3 are different models, and the
+ *  stage builds its scene once per mount. */
 export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) {
+  const board = useBoardId();
+  return <BoardExplorerInner key={board} lessons={lessons} />;
+}
+
+function BoardExplorerInner({ lessons }: { lessons: readonly LessonEntry[] }) {
   const cards = useRef(new Map<PartId, HTMLElement>());
   const scene = useRef<BoardScene | null>(null);
   const [picked, setPicked] = useState<PartId | null>(null);
   const [hover, setHover] = useState<PartId | null>(null);
   const { t } = useTranslation("home");
+  const board = useBoardId();
+  const c3 = board === "c3";
+  // Remount the stage when the board changes: the two boards are different models with
+  // different anchors (the stage builds its scene once).
   const { boxRef, canvasRef, labelsRef, stageRef, status } = useStage3d(
     {
       target: { x: 0.1, y: -0.15, z: 0 },
@@ -37,9 +50,10 @@ export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) 
       ground: { w: 9.5, d: 4.6, y: -0.82 },
     },
     (T, stage) => {
-      scene.current = buildBoardScene(T, stage);
+      scene.current = c3 ? buildC3Scene(T, stage) : buildBoardScene(T, stage);
+      const anchors = c3 ? C3_ANCHORS : PART_ANCHORS;
       BOARD_PARTS.forEach((part, i) => {
-        const at = new T.Vector3(...PART_ANCHORS[part.id]);
+        const at = new T.Vector3(...anchors[part.id]);
         const card = cards.current.get(part.id);
         if (card) stage.leader(part.id, at, card);
         stage.label(String(i + 1), at, () => true, "stage-hotspot");

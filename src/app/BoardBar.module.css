@@ -12,6 +12,12 @@
   border-radius: 8px;
 }
 .brand { font-weight: 700; margin-right: 8px; }
+.bar .home {
+  border-color: #4fd18b;
+  color: #4fd18b;
+  font-weight: 600;
+}
+.bar .home:hover { background: rgba(79, 209, 139, 0.16); }
 .bar button,
 .bar a {
   font: inherit;
